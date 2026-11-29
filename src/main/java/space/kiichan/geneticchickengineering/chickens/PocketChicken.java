@@ -129,13 +129,22 @@ public class PocketChicken<T extends LivingEntity> extends SimpleSlimefunItem<It
         return null;
     }
 
+    private NamespacedKey entityDnaKey() {
+        return new NamespacedKey(plugin, "gce_entity_dna");
+    }
+
     public ItemStack convert(Chicken entity) {
         JsonObject json = adapter.saveData(entity);
         ItemStack item = getItem().clone();
         DNA dna;
         String uuid = entity.getUniqueId().toString();
 
-        if (entity.hasMetadata("gce_pocket_chicken_dna")) {
+        String persisted = entity.getPersistentDataContainer().get(entityDnaKey(), PersistentDataType.STRING);
+        if (persisted != null) {
+            // DNA stored on the entity itself survives chunk unloads and restarts
+            dna = new DNA(persisted);
+            this.plugin.db.delete(uuid);
+        } else if (entity.hasMetadata("gce_pocket_chicken_dna")) {
             dna = new DNA(entity.getMetadata("gce_pocket_chicken_dna").get(0).asString());
             this.plugin.db.delete(uuid);
         } else if (this.plugin.db.has(uuid)) {
@@ -310,6 +319,7 @@ public class PocketChicken<T extends LivingEntity> extends SimpleSlimefunItem<It
 
                 String dss = dna.getStateString();
                 entity.setMetadata("gce_pocket_chicken_dna", new FixedMetadataValue(plugin, dss));
+                entity.getPersistentDataContainer().set(entityDnaKey(), PersistentDataType.STRING, dss);
                 this.plugin.db.insert(entity.getUniqueId().toString(), dss);
 
                 if (e.getPlayer().getGameMode() != GameMode.CREATIVE) {
