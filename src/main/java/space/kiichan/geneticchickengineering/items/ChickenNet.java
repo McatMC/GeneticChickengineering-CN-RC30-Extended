@@ -31,6 +31,15 @@ public class ChickenNet extends SimpleSlimefunItem<EntityInteractHandler> implem
         return (e, i, o) -> {
             if (e.getRightClicked().getType() == EntityType.CHICKEN) {
                 Chicken chick = (Chicken) e.getRightClicked();
+                // already captured by someone else in this tick
+                if (!chick.isValid()) {
+                    return;
+                }
+                // respect land protection: do not let visitors net other people's chickens
+                if (!io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getProtectionManager().hasPermission(e.getPlayer(), chick.getLocation(), io.github.thebusybiscuit.slimefun4.libraries.dough.protection.Interaction.INTERACT_ENTITY)) {
+                    io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.no-permission", true);
+                    return;
+                }
                 ItemStack pc = this.plugin.convert(chick);
                 World w = chick.getWorld();
                 Location l = chick.getLocation().toCenterLocation();

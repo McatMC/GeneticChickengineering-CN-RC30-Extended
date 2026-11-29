@@ -291,6 +291,11 @@ public class PocketChicken<T extends LivingEntity> extends SimpleSlimefunItem<It
             if (block.isPresent()) {
                 Block b = block.get();
                 Location l = b.getRelative(e.getClickedFace()).getLocation();
+                // respect land protection: do not let visitors release chickens on other people's land
+                if (!io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getProtectionManager().hasPermission(e.getPlayer(), l, io.github.thebusybiscuit.slimefun4.libraries.dough.protection.Interaction.PLACE_BLOCK)) {
+                    io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.no-permission", true);
+                    return;
+                }
                 Chicken entity = b.getWorld().spawn(l.toCenterLocation(), Chicken.class);
 
                 PersistentDataContainer container = e.getItem().getItemMeta().getPersistentDataContainer();

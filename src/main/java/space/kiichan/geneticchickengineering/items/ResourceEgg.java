@@ -71,6 +71,11 @@ public class ResourceEgg extends SimpleSlimefunItem<ItemUseHandler> implements N
             if (block.isPresent()) {
                 Block b = block.get();
                 Block place = b.getRelative(e.getClickedFace());
+                // the block is set directly without a BlockPlaceEvent, so ask the protection manager ourselves
+                if (!io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getProtectionManager().hasPermission(e.getPlayer(), place.getLocation(), io.github.thebusybiscuit.slimefun4.libraries.dough.protection.Interaction.PLACE_BLOCK)) {
+                    io.github.thebusybiscuit.slimefun4.implementation.Slimefun.getLocalization().sendMessage(e.getPlayer(), "messages.no-permission", true);
+                    return;
+                }
                 if (place.isReplaceable()) {
                     this.action.action(place);
                     if (e.getPlayer().getGameMode() != GameMode.CREATIVE) {
