@@ -1,3 +1,27 @@
+# GeneticChickengineering-CN-RC30-Extended · 天工开物维护版
+
+本仓库 fork 自 [CrispyXYZ/GeneticChickengineering-CN-RC30-Extended](https://github.com/CrispyXYZ/GeneticChickengineering-CN-RC30-Extended)（原作者项目：[zimzaza4/GeneticChickengineering-CN-RC27](https://github.com/zimzaza4/GeneticChickengineering-CN-RC27)），基于上游 `4cf2bc1`。`tiangong` 分支是 MiaoMC「天工开物」服务器使用的版本，下方保留上游原有说明。
+
+## 相对上游的改动
+
+### 修复
+- **放养的鸡在区块卸载并重启后丢失基因**：放养鸡的基因只保存在实体 metadata（仅内存）和按 UUID 记录的 SQLite 中；每次世界保存和关服时会删除找不到实体的记录，未加载区块中的鸡都会被删除，重启后用鸡网捕捉得到随机野鸡基因。现在同时把基因写入实体的 PersistentDataContainer 并优先读取；metadata 与 SQLite 保留作旧数据回退。
+- **鸡网、资源蛋、口袋鸡不检查保护**：访客可在他人岛上捕走资源鸡、用岩浆蛋放置岩浆（直接改方块，不触发 `BlockPlaceEvent`）、随意放出鸡。现在分别检查 `INTERACT_ENTITY` 与 `PLACE_BLOCK`，并忽略同一 tick 内已被移除的鸡。
+- **加强版鼓舞室耗电说明不符**：说明为 15 J/s，实际每 tick 耗电 10 J（20 J/s），说明改为 20 J/s。
+
+## 验证
+本版未附自动化测试。
+
+## 构建
+使用 JDK 17 及以上与 Maven 执行 `mvn clean package`（编译目标 Java 17）。依赖 `com.github.SlimefunGuguProject:Slimefun4:2025.1.2`（provided）。
+
+## 许可证
+沿用上游 GPL-3.0，见 LICENSE。
+
+---
+
+> 以下为上游原 README。
+
 ## 鸡因工程
 ***
 
